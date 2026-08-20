@@ -58,9 +58,9 @@ type LogicalVerdict = {
 };
 
 const US_MILEX_BILLION = 921;
-const US_MILEX_SHARE = 35.2;
-const NUCLEAR_TOTAL = 12187;
-const NUCLEAR_DEPLOYED = 4012;
+const GLOBAL_MILEX_BILLION = 2890;
+// Keep share consistent with absolute milex figures (was incorrectly hardcoded 35.2).
+const US_MILEX_SHARE = Math.round((US_MILEX_BILLION / GLOBAL_MILEX_BILLION) * 1000) / 10;
 const NUCLEAR_HIGH_ALERT = 2100;
 
 const GDP_POWERS: Power[] = [
@@ -168,6 +168,9 @@ const NUCLEAR_POWERS = [
   { name: "Israel", total: 90, deployed: 90, vulcanDesignation: "Unacknowledged Stabilizer" },
   { name: "North Korea", total: 50, deployed: 50, vulcanDesignation: "High-Variance Actor" },
 ];
+
+const NUCLEAR_TOTAL = NUCLEAR_POWERS.reduce((sum, n) => sum + n.total, 0);
+const NUCLEAR_DEPLOYED = NUCLEAR_POWERS.reduce((sum, n) => sum + n.deployed, 0);
 
 const ALLIANCE_BLOCS = [
   {
@@ -285,7 +288,7 @@ const LOGICAL_VERDICTS: LogicalVerdict[] = [
   {
     title: "Nuclear probability matrix",
     verdict:
-      "12,187 warheads, 2,100+ on high alert. Mutual assured destruction has prevented great-power war for 80 years — a grim logical equilibrium. Probability of accidental launch remains the primary concern.",
+      `${NUCLEAR_TOTAL.toLocaleString("en-US")} warheads, ${NUCLEAR_HIGH_ALERT.toLocaleString("en-US")}+ on high alert. Mutual assured destruction has prevented great-power war for 80 years — a grim logical equilibrium. Probability of accidental launch remains the primary concern.`,
     tone: "danger",
   },
   {
@@ -325,7 +328,7 @@ function DomainPills({
   return (
     <Row gap={8} align="center" wrap>
       {keys.map((k) => (
-        <Pill active={domain === k} onClick={() => setDomain(k)}>
+        <Pill key={k} active={domain === k} onClick={() => setDomain(k)}>
           {DOMAIN_LABELS[k]}
         </Pill>
       ))}
@@ -423,7 +426,7 @@ export default function VulcanEarthAssessment() {
         </Card>
         <Card>
           <CardBody>
-            <Stat value="12,187" label="Nuclear warheads" tone="danger" />
+            <Stat value={NUCLEAR_TOTAL.toLocaleString("en-US")} label="Nuclear warheads" tone="danger" />
           </CardBody>
         </Card>
       </Grid>
@@ -588,10 +591,10 @@ export default function VulcanEarthAssessment() {
         <Stack gap={14}>
           <H2>Nuclear inventory — existential probability</H2>
           <Grid columns={4} gap={14}>
-            <Stat value="12,187" label="Total warheads" tone="danger" />
-            <Stat value="4,012" label="Deployed" tone="danger" />
-            <Stat value="2,100+" label="High alert" tone="danger" />
-            <Stat value="9" label="Armed states" tone="warning" />
+            <Stat value={NUCLEAR_TOTAL.toLocaleString("en-US")} label="Total warheads" tone="danger" />
+            <Stat value={NUCLEAR_DEPLOYED.toLocaleString("en-US")} label="Deployed" tone="danger" />
+            <Stat value={`${NUCLEAR_HIGH_ALERT.toLocaleString("en-US")}+`} label="High alert" tone="danger" />
+            <Stat value={String(NUCLEAR_POWERS.length)} label="Armed states" tone="warning" />
           </Grid>
           <Grid columns={"1.4fr 1fr"} gap={16} align="stretch">
             <Card>
@@ -654,7 +657,7 @@ export default function VulcanEarthAssessment() {
           <H2>Diplomatic blocs — IDIC in practice</H2>
           <Text tone="secondary">
             Humans organize into overlapping alliances. No bloc commands planetary majority. Diversity exists;
-            integration does not.
+            integration does not. GDP and milex shares overlap across blocs and therefore do not sum to 100%.
           </Text>
           <Table
             headers={["Bloc", "Designation", "Members", "GDP share", "Milex share", "Logical reading"]}
