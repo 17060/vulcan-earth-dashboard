@@ -1,37 +1,55 @@
-# Vulcan Earth Dashboard
+# Vulcan Earth Assessment
 
-Geopolitical assessment of **Sol III** (Earth), framed through Vulcan Science Directorate logic — Surakian analysis, IDIC principles, and First Contact readiness. Built as [Cursor Canvas](https://cursor.com) files and a standalone HTML dashboard.
+A **standalone public website** that reads Earth’s geopolitics through a Vulcan lens — real public data, fictional framing.
 
-## Files
+**Open the site:** [`index.html`](./index.html)
+
+No install. No build step. Works in any modern browser.
+
+## Visit locally
+
+```bash
+# macOS
+open index.html
+
+# or any static server
+python3 -m http.server 8080
+# then open http://localhost:8080
+```
+
+## What’s on the site
+
+- Welcoming landing hero for general visitors
+- Plain-language “what is this?” section
+- Interactive assessment: Overview, Economy, Military, Nuclear, Diplomacy, Technology, Demographics, Climate, First Contact
+- Logical verdicts + public data sources
+
+## Publish (GitHub Pages)
+
+1. Push this repo to GitHub.
+2. Repo **Settings → Pages → Build and deployment**
+3. Source: **Deploy from a branch**
+4. Branch: `main` / folder: `/ (root)`
+5. Save — the site will be at `https://<user>.github.io/vulcan-earth-dashboard/`
+
+Root `index.html` is the entry point. `.nojekyll` is included so Pages serves files as-is.
+
+```bash
+./scripts/publish-to-github.sh
+```
+
+## Other files
 
 | File | Description |
 |------|-------------|
-| `vulcan-earth-assessment.html` | **Standalone dashboard** — open in any browser, works offline |
-| `canvases/vulcan-earth-assessment.canvas.tsx` | **Cursor Canvas panel** — interactive charts, domain tabs, logical verdicts |
-
-## How to use
-
-### Standalone HTML (no Cursor)
-
-Open **`vulcan-earth-assessment.html`** in any browser — double-click the file, or:
-
-```bash
-open ~/Projects/vulcan-earth-dashboard/vulcan-earth-assessment.html
-```
-
-Pure HTML/CSS/JS — no install or build step.
-
-### Cursor Canvas (IDE panel)
-
-1. Clone this repo (or copy `canvases/` into your Cursor project's `canvases/` directory).
-2. Open `canvases/vulcan-earth-assessment.canvas.tsx` in Cursor.
-3. Open the canvas beside the chat to interact with charts and domain tabs.
-
-Canvases import only from `cursor/canvas` (provided by Cursor). No `npm install` required inside Cursor.
+| `index.html` | **Public website** (start here) |
+| `vulcan-earth-assessment.html` | Redirects to `index.html` (legacy bookmark) |
+| `canvases/vulcan-earth-assessment.canvas.tsx` | Cursor Canvas panel |
+| `scripts/audit-dashboard.js` | Consistency checks for the classic dashboard data shape |
 
 ## Data sources
 
-Public data embedded in the dashboards (as of mid-2026):
+Public data embedded in the site (as of mid-2026):
 
 - IMF World Economic Outlook (April 2026)
 - SIPRI military expenditure & nuclear forces (2025–2026)
@@ -39,13 +57,6 @@ Public data embedded in the dashboards (as of mid-2026):
 - IEA Global Energy Review (2026)
 
 Vulcan commentary is fictional framing atop real figures.
-
-## Publish to GitHub
-
-```bash
-cd ~/Projects/vulcan-earth-dashboard
-./scripts/publish-to-github.sh
-```
 
 ## License
 

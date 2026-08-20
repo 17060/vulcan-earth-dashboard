@@ -48,8 +48,10 @@
       background: transparent; color: #b8c0c8; font-size: 0.82rem; cursor: pointer;
     }
     .pill:hover { border-color: #586068; }
+    .pill:focus-visible { outline: 2px solid #6ab4c8; outline-offset: 2px; }
     .pill.active { background: #1e2830; border-color: #6ab4c8; color: #e4e8ec; }
     .pill.badge { cursor: default; background: #142028; border-color: #3a5868; color: #6ab4c8; }
+    .btn-copy:focus-visible { outline: 2px solid #6ab4c8; outline-offset: 2px; }
     .callout { padding: 14px; border-radius: 8px; border: 1px solid #283038; background: #101418; }
     .callout.info { border-left: 3px solid #6ab4c8; }
     .callout.warning { border-left: 3px solid #d4a848; }
@@ -63,7 +65,11 @@
     tr:nth-child(even) td { background: #0e1216; }
     .table-wrap { border: 1px solid #283038; border-radius: 8px; overflow: hidden; }
     .hbar { display: flex; flex-direction: column; gap: 8px; }
-    .hbar-row { display: grid; grid-template-columns: 130px 1fr 56px; gap: 10px; align-items: center; font-size: 0.82rem; }
+    .hbar-row {
+      display: grid; grid-template-columns: minmax(140px, 1.1fr) 1.4fr 64px; gap: 10px;
+      align-items: center; font-size: 0.82rem;
+    }
+    .hbar-row > span:first-child { overflow-wrap: anywhere; line-height: 1.25; }
     .hbar-track { height: 10px; background: #283038; border-radius: 4px; overflow: hidden; }
     .hbar-fill { height: 100%; border-radius: 4px; }
     .fill-info { background: #6ab4c8; }
@@ -94,15 +100,17 @@
   </style>
 </head>
 <body>
-  <div id="app" class="app">
+  <main id="app" class="app">
     <p id="boot-fallback">Loading Vulcan Science Directorate assessment…</p>
-  </div>
+  </main>
 
   <script>
     const KPI = {
-      gdpTrillion: 126.3, populationB: 8.3, milexBillion: 2890, nuclearTotal: 12187,
-      tradeTrillion: 35, polities: 195, usMilexBillion: 921, usMilexShare: 35.2,
-      nuclearDeployed: 4012, nuclearHighAlert: 2100,
+      gdpTrillion: 126.3, populationB: 8.3, milexBillion: 2890, nuclearTotal: 0,
+      tradeTrillion: 35, polities: 195, usMilexBillion: 921,
+      // Derived from usMilexBillion / milexBillion (was incorrectly hardcoded 35.2).
+      usMilexShare: 31.9,
+      nuclearDeployed: 0, nuclearHighAlert: 2100,
     };
 
     const STABILITY_SCORES = [
@@ -149,6 +157,10 @@
       ["North Korea", "High-Variance Actor", 50, 50, "Emotional volatility exceeds logical predictability."],
     ];
 
+    // Keep headline KPIs consistent with the per-state inventory table.
+    KPI.nuclearTotal = NUCLEAR_POWERS.reduce((sum, row) => sum + row[2], 0);
+    KPI.nuclearDeployed = NUCLEAR_POWERS.reduce((sum, row) => sum + row[3], 0);
+
     const ALLIANCE_BLOCS = [
       ["NATO", "Collective Defense Compact", 32, 55, 62, "Article 5 — logically sound deterrence, emotionally charged implementation."],
       ["BRICS (expanded)", "Parallel Economic Forum", 10, 36, 22, "Not a military alliance. Shared interest in multipolar order."],
@@ -192,8 +204,8 @@
     const LOGICAL_VERDICTS = [
       ["warning", "Overall planetary status", "Class M world, 8.3 billion inhabitants, 195 sovereign polities. Technologically advanced but emotionally immature. Geopolitical equilibrium is metastable — neither at war nor at peace."],
       ["info", "Economic logic", "$126.3T output concentrated in two powers (42%). Interdependence is high; cooperation is intermittent. Trade ($35T) binds them — severing arteries harms all parties."],
-      ["danger", "Military irrationality", "$2.89T annual expenditure on destruction while 700M+ live in extreme poverty. From a Vulcan perspective, indefensible. Fear overrides logic."],
-      ["danger", "Nuclear probability matrix", "12,187 warheads, 2,100+ on high alert. MAD prevented great-power war for 80 years — grim logical equilibrium. Accidental launch remains primary concern."],
+      ["danger", "Military irrationality", `$${(KPI.milexBillion / 1000).toFixed(2)}T annual expenditure on destruction while 700M+ live in extreme poverty. From a Vulcan perspective, indefensible. Fear overrides logic.`],
+      ["danger", "Nuclear probability matrix", `${KPI.nuclearTotal.toLocaleString("en-US")} warheads, ${KPI.nuclearHighAlert.toLocaleString("en-US")}+ on high alert. MAD prevented great-power war for 80 years — grim logical equilibrium. Accidental launch remains primary concern.`],
       ["warning", "IDIC assessment", "Infinite diversity in infinite combinations — embodied in culture, rejected in geopolitics. Difference is treated as threat, not strength."],
       ["info", "First Contact recommendation", "Observation continues. Direct contact premature. Revisit when unified governance emerges, warp detected, or self-extinction probability exceeds 40%."],
     ];
@@ -201,7 +213,7 @@
     const TICKER_LINES = [
       "OBSERVATION: Sol III metastable — neither at great-power war nor at peace.",
       "OBSERVATION: Emotional maturity index ~31. First Contact threshold: 60.",
-      "OBSERVATION: 12,187 nuclear warheads. ~12% estimated 5-year accidental exchange probability.",
+      `OBSERVATION: ${KPI.nuclearTotal.toLocaleString("en-US")} nuclear warheads. ~12% estimated 5-year accidental exchange probability.`,
       "OBSERVATION: US + China control 42% of planetary GDP. Interdependence without cooperation.",
       "OBSERVATION: No warp signature detected. Pre-warp civilization with post-industrial destructive capacity.",
     ];
@@ -229,13 +241,18 @@
         .replace(/"/g, "&quot;");
     }
 
-    function stat(value, label, tone) {
-      const cls = tone ? ` tone-${tone}` : "";
-      return `<div class="${cls.trim()}"><div class="stat-val">${esc(value)}</div><div class="stat-lbl">${esc(label)}</div></div>`;
+    function fmt(n) {
+      return Number(n).toLocaleString("en-US");
     }
 
-    function callout(tone, title, body) {
-      return `<div class="callout ${tone}"><div class="callout-title">${esc(title)}</div><div>${body}</div></div>`;
+    function stat(value, label, tone) {
+      const cls = tone ? `tone-${tone}` : "";
+      return `<div${cls ? ` class="${cls}"` : ""}><div class="stat-val">${esc(value)}</div><div class="stat-lbl">${esc(label)}</div></div>`;
+    }
+
+    function callout(tone, title, body, { html = false } = {}) {
+      const bodyHtml = html ? body : esc(body);
+      return `<div class="callout ${esc(tone)}"><div class="callout-title">${esc(title)}</div><div>${bodyHtml}</div></div>`;
     }
 
     function hbars(rows, max, fillClass, prefix, suffix) {
@@ -286,7 +303,7 @@
 
     function verdictsGrid() {
       return `<div class="grid g3">${LOGICAL_VERDICTS.map(([tone, title, body]) =>
-        callout(tone, title, esc(body))
+        callout(tone, title, body)
       ).join("")}</div>`;
     }
 
@@ -295,7 +312,7 @@
         [`$${KPI.gdpTrillion}T`, "Planetary GDP (2026)", "info"],
         [`${KPI.populationB}B`, "Population", "info"],
         [KPI.polities, "Sovereign polities", "warning"],
-        [KPI.nuclearTotal.toLocaleString(), "Nuclear warheads", "danger"],
+        [fmt(KPI.nuclearTotal), "Nuclear warheads", "danger"],
       ];
       return `<div class="grid g4">${items.map(([v, l, t]) =>
         `<div class="card"><div class="card-b">${stat(v, l, t)}</div></div>`
@@ -308,7 +325,7 @@
         `Domain: ${currentDomain} · Data vintage: Jun 2026`,
         "",
         `GDP: $${KPI.gdpTrillion}T · Population: ${KPI.populationB}B · Polities: ${KPI.polities}`,
-        `Nuclear warheads: ${KPI.nuclearTotal} · Milex: $${KPI.milexBillion}B`,
+        `Nuclear warheads: ${fmt(KPI.nuclearTotal)} · Milex: $${KPI.milexBillion}B`,
         "",
         "RECOMMENDATION: Maintain covert observation. Direct contact premature.",
         "Live long and prosper. — Subcommander T'Pol",
@@ -373,10 +390,10 @@
       return `<div class="stack">
         <h2>Nuclear inventory — existential probability</h2>
         <div class="grid g4">
-          <div class="card"><div class="card-b">${stat("12,187", "Total warheads", "danger")}</div></div>
-          <div class="card"><div class="card-b">${stat("4,012", "Deployed", "danger")}</div></div>
-          <div class="card"><div class="card-b">${stat("2,100+", "High alert", "danger")}</div></div>
-          <div class="card"><div class="card-b">${stat("9", "Armed states", "warning")}</div></div>
+          <div class="card"><div class="card-b">${stat(fmt(KPI.nuclearTotal), "Total warheads", "danger")}</div></div>
+          <div class="card"><div class="card-b">${stat(fmt(KPI.nuclearDeployed), "Deployed", "danger")}</div></div>
+          <div class="card"><div class="card-b">${stat(`${fmt(KPI.nuclearHighAlert)}+`, "High alert", "danger")}</div></div>
+          <div class="card"><div class="card-b">${stat(NUCLEAR_POWERS.length, "Armed states", "warning")}</div></div>
         </div>
         <div class="grid g2">
           <div class="card"><div class="card-h">Warheads by power <span class="muted small">SIPRI Jan 2026</span></div>
@@ -387,14 +404,14 @@
           </div></div>
         </div>
         ${table(["State", "Designation", "Total", "Deployed", "Note"],
-          NUCLEAR_POWERS.map((n) => [n[0], n[1], n[2].toLocaleString(), n[3].toLocaleString(), n[4]]))}
+          NUCLEAR_POWERS.map((n) => [n[0], n[1], fmt(n[2]), fmt(n[3]), n[4]]))}
       </div>`;
     }
 
     function diplomacyView() {
       return `<div class="stack">
         <h2>Diplomatic blocs — IDIC in practice</h2>
-        <p class="muted">No bloc commands planetary majority. Diversity exists; integration does not.</p>
+        <p class="muted">No bloc commands planetary majority. Diversity exists; integration does not. GDP/milex shares overlap across blocs and therefore do not sum to 100%.</p>
         ${table(["Bloc", "Designation", "Members", "GDP share", "Milex share", "Logical reading"],
           ALLIANCE_BLOCS.map((b) => [b[0], b[1], b[2], `~${b[3]}%`, `~${b[4]}%`, b[5]]))}
         ${callout("info", "IDIC verdict", "Infinite Diversity in Infinite Combinations is observed in human culture but rejected in human geopolitics. They form blocs to manage fear of difference. True planetary federation remains distant.")}
@@ -413,8 +430,8 @@
       return `<div class="stack">
         <h2>Demographics — population logic</h2>
         <div class="grid g3">
-          <div class="card"><div class="card-b">${stat("8.3B", "World population", "info")}</div></div>
-          <div class="card"><div class="card-b">${stat("132M", "Annual births", "")}</div></div>
+          <div class="card"><div class="card-b">${stat(`${KPI.populationB}B`, "World population", "info")}</div></div>
+          <div class="card"><div class="card-b">${stat("132M", "Annual births")}</div></div>
           <div class="card"><div class="card-b">${stat("0.84%", "Growth rate", "warning")}</div></div>
         </div>
         <div class="grid g2">
@@ -446,7 +463,7 @@
             <div class="card-b">${hbars(EMOTIONAL_RISK.map((e) => [e[0], e[1]]), 10, "fill-danger", "", "")}</div></div>
         </div>
         ${table(["Vector", "Score", "Note"], EMOTIONAL_RISK.map((e) => [e[0], e[1], e[2]]))}
-        ${callout("info", "High Command recommendation", "Maintain covert observation. Do not reveal presence. Humans must resolve emotional conflicts without external salvation. Reassess in 25 Earth years or upon detection of warp signature.<br><br><span class='muted'>Live long and prosper. — Subcommander T'Pol, Vulcan Science Directorate</span>")}
+        ${callout("info", "High Command recommendation", "Maintain covert observation. Do not reveal presence. Humans must resolve emotional conflicts without external salvation. Reassess in 25 Earth years or upon detection of warp signature.<br><br><span class='muted'>Live long and prosper. — Subcommander T'Pol, Vulcan Science Directorate</span>", { html: true })}
       </div>`;
     }
 
@@ -463,8 +480,9 @@
     }
 
     function domainFromHash() {
-      const h = (location.hash || "").replace("#", "");
+      const h = (location.hash || "").replace(/^#/, "");
       if (DOMAINS.some(([k]) => k === h)) currentDomain = h;
+      else currentDomain = "overview";
     }
 
     function render() {
@@ -476,19 +494,19 @@
             <h1>Vulcan Science Directorate — Planetary Assessment, Sol III</h1>
             <div class="spacer"></div>
             <button type="button" class="btn-copy" id="copy-btn">Copy briefing</button>
-            <span class="pill badge">RESTRICTED — HIGH COMMAND</span>
+            <span class="pill badge" title="Classification">RESTRICTED — HIGH COMMAND</span>
           </div>
-          <div class="ticker" id="ticker">${esc(TICKER_LINES[tickerIdx])}</div>
+          <div class="ticker" id="ticker" aria-live="polite">${esc(TICKER_LINES[tickerIdx])}</div>
           <p class="muted">Geopolitical status of Terra, evaluated through Surakian logic and IDIC principles. Works offline — no install required.</p>
-          ${callout("info", "Preface — Subcommander T'Pol", "&quot;Humans possess remarkable capacity for innovation and cooperation — and for self-destruction driven by emotion. The planet is not ready for open contact. It may, however, be ready for patience.&quot;")}
-          <div class="row" id="domain-pills">
+          ${callout("info", "Preface — Subcommander T'Pol", "\"Humans possess remarkable capacity for innovation and cooperation — and for self-destruction driven by emotion. The planet is not ready for open contact. It may, however, be ready for patience.\"")}
+          <div class="row" id="domain-pills" role="tablist" aria-label="Assessment domains">
             ${DOMAINS.map(([k, label]) =>
-              `<button type="button" class="pill${currentDomain === k ? " active" : ""}" data-domain="${k}">${esc(label)}</button>`
+              `<button type="button" role="tab" class="pill${currentDomain === k ? " active" : ""}" data-domain="${k}" aria-selected="${currentDomain === k ? "true" : "false"}"${currentDomain === k ? ' aria-current="page"' : ""}>${esc(label)}</button>`
             ).join("")}
           </div>
         </div>
         ${kpiStrip()}
-        <div id="domain-panel">${domainContent()}</div>
+        <div id="domain-panel" role="tabpanel">${domainContent()}</div>
         <hr class="divider">
         <h3>Logical verdicts — all domains</h3>
         ${verdictsGrid()}
@@ -508,9 +526,10 @@
       document.getElementById("domain-pills").addEventListener("click", (e) => {
         const btn = e.target.closest("[data-domain]");
         if (!btn) return;
-        currentDomain = btn.getAttribute("data-domain");
-        location.hash = currentDomain;
-        render();
+        const next = btn.getAttribute("data-domain");
+        if (!next || next === currentDomain) return;
+        // Hashchange listener owns re-render — avoid double render().
+        location.hash = next;
       });
       document.getElementById("copy-btn").addEventListener("click", copyBriefing);
     }
